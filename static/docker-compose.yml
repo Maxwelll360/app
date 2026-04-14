@@ -1,0 +1,41 @@
+version: '3.8'
+services:
+  max-tech-portal:
+    build: .
+    container_name: maxtech-portal
+    ports:
+      - "8000:8000"
+    environment:
+      - NEXTCLOUD_URL=http://nextcloud:80
+      - MAILTEX_URL=http://mailcow:8080
+    restart: unless-stopped
+    volumes:
+      - ./app:/app/app  # Hot reload for development
+
+  # Nextcloud (optional - for full integration)
+  nextcloud:
+    image: nextcloud:apache
+    container_name: maxtech-nextcloud
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=nextcloud
+      - POSTGRES_PASSWORD=maxtech123
+    volumes:
+      - nextcloud_data:/var/www/html
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: maxtech-postgres
+    environment:
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=nextcloud
+      - POSTGRES_PASSWORD=maxtech123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  nextcloud_data:
+  postgres_data:

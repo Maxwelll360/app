@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaxTech Enterprise Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div x-data="app()" class="max-w-7xl mx-auto p-6">
+        <!-- Header -->
+        <header class="bg-white/80 backdrop-blur-md shadow-xl rounded-2xl p-6 mb-8 border border-white/50">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        MaxTech Portal
+                    </h1>
+                    <p class="text-gray-600 mt-1">Enterprise collaboration hub</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <select x-model="currentUser.role" @change="filterFeeds()" 
+                            class="px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <template x-for="group in groups">
+                            <option :value="group" x-text="group.charAt(0).toUpperCase() + group.slice(1)"></option>
+                        </template>
+                    </select>
+                    <div class="text-sm text-gray-500" x-text="'Welcome, ' + currentUser.name"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Main Feed -->
+            <div class="lg:col-span-3 space-y-6">
+                <!-- Post Form -->
+                <div class="bg-white/70 backdrop-blur-md shadow-2xl rounded-3xl p-8 border border-white/50">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">📢 Share Update</h2>
+                    <div class="space-y-4">
+                        <textarea 
+                            x-model="newPost.content"
+                            @keydown.enter.exact.prevent="postFeed()"
+                            placeholder="Share news, updates, meeting notes... (Press Enter to post)"
+                            class="w-full p-6 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 resize-none h-32 text-lg"
+                        ></textarea>
+                        <button 
+                            @click="postFeed()"
+                            :disabled="!newPost.content"
+                            class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-8 rounded-2xl font-semibold text-lg hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
+                        >
+                            🚀 Post to Feed
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feeds -->
+                <div class="bg-white/70 backdrop-blur-md shadow-2xl rounded-3xl border border-white/50 overflow-hidden">
+                    <div class="bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-6">
+                        <h3 class="text-2xl font-bold text-white flex items-center">
+                            📰 Company Feed 
+                            <span class="ml-2 bg-white/20 px-3 py-1 rounded-full text-sm font-medium" 
+                                  x-text="filteredFeeds.length + ' updates'"></span>
+                        </h3>
+                    </div>
+                    <div class="divide-y divide-gray-100 max-h-96 overflow-y-auto">
+                        <template x-for="feed in filteredFeeds" :key="feed.id">
+                            <div class="p-8 hover:bg-gray-50/50 transition-all duration-200 group">
+                                <div class="flex items-start space-x-4">
+                                    <div class="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center">
+                                        <span class="text-white font-bold text-lg" x-text="feed.group.charAt(0).toUpperCase()"></span>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-lg leading-relaxed text-gray-800 mb-2" x-text="feed.content"></p>
+                                        <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                            <span x-text="feed.author"></span>
+                                            <span class="px-2 py-1 bg-gray-200 rounded-full text-xs" x-text="feed.group"></span>
+                                            <span x-text="new Date(feed.timestamp).toLocaleString()"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        <div x-show="filteredFeeds.length === 0" class="p-12 text-center text-gray-500">
+                            <p class="text-xl">No updates yet...</p>
+                            <p>Be the first to share company news!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Quick Links -->
+                <div class="bg-white/70 backdrop-blur-md shadow-2xl rounded-3xl p-6 border border-white/50">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        ⚡ Quick Access
+                    </h3>
+                    <div class="space-y-3">
+                        <a href="/files" class="group block p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-100 rounded-2xl hover:border-green-300 hover:shadow-lg transition-all duration-300 flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center">
+                                <span class="text-white font-bold">📁</span>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-900 group-hover:text-green-600">File Sharing</div>
+                                <div class="text-sm text-gray-500">Nextcloud</div>
+                            </div>
+                        </a>
+                        <a href="/mail" class="group block p-4 bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-100 rounded-2xl hover:border-blue-300 hover:shadow-lg transition-all duration-300 flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+                                <span class="text-white font-bold">✉️</span>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-900 group-hover:text-blue-600">Email</div>
+                                <div class="text-sm text-gray-500">Mailcow</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Team Groups -->
+                <div class="bg-white/70 backdrop-blur-md shadow-2xl rounded-3xl p-6 border border-white/50">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">👥 Teams</h3>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <template x-for="group in groups">
+                            <div class="px-3 py-2 bg-gray-100 rounded-xl cursor-pointer hover:bg-gray-200 transition-colors" 
+                                 :class="{'bg-blue-200 font-semibold': currentUser.role === group}"
+                                 x-text="group.charAt(0).toUpperCase() + group.slice(1)"
+                                 @click="currentUser.role = group; filterFeeds()"></div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function app() {
+            return {
+                currentUser: { name: 'Admin', role: 'admins' },
+                groups: ['admins', 'editors', 'executives', 'finance', 'hr', 'it', 'logistics', 'marketing', 'procurements'],
+                feeds: [],
+                filteredFeeds: [],
+                newPost: { content: '', author: 'Admin', group: 'admins' },
+
+                async init() {
+                    await this.loadFeeds();
+                },
+
+                async loadFeeds() {
+                    const res = await fetch('/api/feeds');
+                    this.feeds = await res.json();
+                    this.filterFeeds();
+                },
+
+                filterFeeds() {
+                    this.filteredFeeds = this.feeds.filter(f => 
+                        f.group === this.currentUser.role || this.currentUser.role === 'admins'
+                    );
+                },
+
+                async postFeed() {
+                    if (!this.newPost.content.trim()) return;
+                    
+                    const res = await fetch('/api/feeds', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            content: this.newPost.content,
+                            author: this.currentUser.name,
+                            group: this.currentUser.role
+                        })
+                    });
+                    
+                    if (res.ok) {
+                        this.newPost.content = '';
+                        await this.loadFeeds();
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
